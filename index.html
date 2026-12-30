@@ -636,15 +636,20 @@
       <section id="tab-inbox" class="hidden">
         <div class="card">
           <h2>Support &amp; Missing Bank Inbox</h2>
-          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px;">
             <div class="status-chips" style="margin-top:0;">
-              <button class="chip active" data-tfilter="all" onclick="setTicketFilter('all')">All</button>
-              <button class="chip" data-tfilter="open" onclick="setTicketFilter('open')">Open</button>
-              <button class="chip" data-tfilter="in_progress" onclick="setTicketFilter('in_progress')">In Progress</button>
-              <button class="chip" data-tfilter="resolved" onclick="setTicketFilter('resolved')">Resolved</button>
-              <button class="chip" data-tfilter="missing_bank" onclick="setTicketFilter('missing_bank')">Missing Bank</button>
+              <button class="chip active" data-ttype="all" onclick="setTicketTypeFilter('all')">All Types</button>
+              <button class="chip" data-ttype="missing_bank" onclick="setTicketTypeFilter('missing_bank')">🏦 Missing Bank</button>
+              <button class="chip" data-ttype="bug" onclick="setTicketTypeFilter('bug')">🐞 Bug</button>
+              <button class="chip" data-ttype="feedback" onclick="setTicketTypeFilter('feedback')">💬 Feedback</button>
             </div>
-            <input id="ticketSearch" type="search" placeholder="Filter tickets..." style="max-width:240px;" oninput="renderTickets()" />
+            <input id="ticketSearch" type="search" placeholder="Search tickets or notes..." style="max-width:240px;" oninput="renderTickets()" />
+          </div>
+          <div class="status-chips" style="margin-top:0;margin-bottom:14px;">
+            <button class="chip active" data-tfilter="all" onclick="setTicketFilter('all')">All Status</button>
+            <button class="chip" data-tfilter="open" onclick="setTicketFilter('open')">Open</button>
+            <button class="chip" data-tfilter="in_progress" onclick="setTicketFilter('in_progress')">In Progress</button>
+            <button class="chip" data-tfilter="resolved" onclick="setTicketFilter('resolved')">Resolved</button>
           </div>
           <div id="ticketsList" style="font-size:13px;color:var(--muted);">Loading...</div>
         </div>
@@ -655,12 +660,24 @@
         <div class="card">
           <h2>
             <span>Immutable Admin Audit Trail</span>
-            <button class="btn btn-outline btn-sm" onclick="exportAuditCsv()">⬇ Export CSV</button>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <select id="auditActionFilter" style="width:auto;padding:6px 10px;font-size:12px;" onchange="renderAudits()">
+                <option value="all">All Actions</option>
+                <option value="ticket_status">ticket_status</option>
+                <option value="ticket_note">ticket_note</option>
+                <option value="delete_ticket">delete_ticket</option>
+                <option value="toggle_flag">toggle_flag</option>
+                <option value="publish_release">publish_release</option>
+                <option value="add_parser_rule">add_parser_rule</option>
+                <option value="publish_notice">publish_notice</option>
+              </select>
+              <button class="btn btn-outline btn-sm" onclick="exportAuditCsv()">⬇ Export CSV</button>
+            </div>
           </h2>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Time</th><th>Admin</th><th>Action</th><th>Target</th></tr></thead>
-              <tbody id="auditBody"><tr><td colspan="4" style="color:var(--muted);">Loading...</td></tr></tbody>
+              <thead><tr><th>Time</th><th>Admin</th><th>Action</th><th>Target</th><th>Metadata</th></tr></thead>
+              <tbody id="auditBody"><tr><td colspan="5" style="color:var(--muted);">Loading...</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -679,6 +696,7 @@
     let activeTab = 'overview';
     let globalQuery = '';
     let ticketFilter = 'all';
+    let ticketTypeFilter = 'all';
     let lastGeneratedRelease = null;
     let pendingConfirmFn = null;
 
@@ -1080,12 +1098,18 @@
       renderTickets();
     }
 
+    function setTicketTypeFilter(type) {
+      ticketTypeFilter = type;
+      document.querySelectorAll('[data-ttype]').forEach(el => el.classList.toggle('active', el.dataset.ttype === type));
+      renderTickets();
+    }
+
     function renderTickets() {
       const box = document.getElementById('ticketsList');
       const localQ = (document.getElementById('ticketSearch').value || '').trim().toLowerCase();
       const q = localQ || globalQuery;
       const filtered = state.tickets.filter(t => {
-        if (ticketFilter === 'missing_bank' && t.type !== 'missing_bank') return false;
+        if (ticketTypeFilter !== 'all' && t.type !== ticketTypeFilter) return false;
         if (['open','in_progress','resolved'].includes(ticketFilter) && t.status !== ticketFilter) return false;
         if (!q) return true;
         return `${t.type} ${t.title} ${JSON.stringify(t.payload || {})} ${t.internal_note || ''}`.toLowerCase().includes(q);
@@ -1094,14 +1118,24 @@
       box.innerHTML = filtered.map(t => {
         const payloadStr = t.payload && Object.keys(t.payload).length ? JSON.stringify(t.payload, null, 2) : '';
         return `
-          <div class="row-between" style="flex-direction:column;align-items:flex-start;">
-            <div style="width:100%;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-              <div class="item-title">[${esc(t.type.toUpperCase())}] ${esc(t.title)}</div>
-              <span style="font-size:11.5px;color:var(--muted);">${new Date(t.created_at).toLocaleString('en-IN')}</span>
+          <div class="row-between" style="flex-direction:column;align-items:flex-start;gap:8px;">
+            <div style="width:100%;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;">
+              <div class="item-title">
+                <span class="pill ${t.type === 'missing_bank' ? 'pill-amber' : t.type === 'bug' ? 'pill-red' : 'pill-teal'}" style="margin-right:6px;">${esc(t.type.replace('_',' ').toUpperCase())}</span>
+                ${esc(t.title)}
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:11.5px;color:var(--muted);">${new Date(t.created_at).toLocaleString('en-IN')}</span>
+                <button class="btn btn-sm btn-danger" onclick="confirmDeleteTicket('${t.id}', '${esc(t.title)}')">🗑</button>
+              </div>
             </div>
-            ${payloadStr ? `<div class="code-box" style="width:100%;margin-top:8px;">${esc(payloadStr)}</div>` : ''}
-            <div class="status-chips">
+            ${payloadStr ? `<div class="code-box" style="width:100%;margin-top:2px;">${esc(payloadStr)}</div>` : ''}
+            <div class="status-chips" style="margin-top:2px;">
               ${['open','in_progress','resolved'].map(s => `<button class="chip ${t.status===s?'active':''}" onclick="setTicketStatus('${t.id}','${s}')">${s.replace('_',' ')}</button>`).join('')}
+            </div>
+            <div style="width:100%;display:flex;gap:8px;align-items:flex-start;margin-top:4px;flex-wrap:wrap;">
+              <textarea id="note-${t.id}" placeholder="Add internal admin note..." style="flex:1;min-height:46px;padding:8px 10px;font-size:12.5px;">${esc(t.internal_note || '')}</textarea>
+              <button class="btn btn-outline btn-sm" onclick="saveTicketNote('${t.id}')">Save Note</button>
             </div>
           </div>
         `;
@@ -1110,12 +1144,17 @@
 
     function renderAudits() {
       const body = document.getElementById('auditBody');
-      const filtered = state.audits.filter(a =>
-        !globalQuery ||
-        `${a.admin_email} ${a.action} ${a.target_id}`.toLowerCase().includes(globalQuery)
-      );
-      if (!filtered.length) { body.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">No audit entries found.</td></tr>'; return; }
-      body.innerHTML = filtered.map(a => `<tr><td>${new Date(a.created_at).toLocaleString('en-IN')}</td><td>${esc(a.admin_email)}</td><td><strong>${esc(a.action)}</strong></td><td>${esc(a.target_id)}</td></tr>`).join('');
+      const actionFilter = (document.getElementById('auditActionFilter')?.value || 'all');
+      const filtered = state.audits.filter(a => {
+        if (actionFilter !== 'all' && a.action !== actionFilter) return false;
+        if (!globalQuery) return true;
+        return `${a.admin_email} ${a.action} ${a.target_id} ${JSON.stringify(a.metadata || {})}`.toLowerCase().includes(globalQuery);
+      });
+      if (!filtered.length) { body.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">No audit entries found.</td></tr>'; return; }
+      body.innerHTML = filtered.map(a => {
+        const metaStr = a.metadata && Object.keys(a.metadata).length ? JSON.stringify(a.metadata) : '—';
+        return `<tr><td>${new Date(a.created_at).toLocaleString('en-IN')}</td><td>${esc(a.admin_email)}</td><td><strong>${esc(a.action)}</strong></td><td>${esc(a.target_id)}</td><td><code class="inline">${esc(metaStr)}</code></td></tr>`;
+      }).join('');
     }
 
     /* ---------- Actions ---------- */
@@ -1276,6 +1315,26 @@
       await logAudit('ticket_status', id, { status });
       showToast(`Ticket marked ${status.replace('_', ' ')}.`, 'success');
       loadAllData();
+    }
+
+    async function saveTicketNote(id) {
+      const el = document.getElementById('note-' + id);
+      const internal_note = el ? el.value.trim() : '';
+      const { error } = await sb.from('support_tickets').update({ internal_note }).eq('id', id);
+      if (error) { showToast(error.message, 'error'); return; }
+      await logAudit('ticket_note', id, { length: internal_note.length });
+      showToast('Internal note saved.', 'success');
+      loadAllData();
+    }
+
+    function confirmDeleteTicket(id, title) {
+      openConfirm('Delete Ticket?', `Permanently delete "${title}" from Support Inbox?`, 'Delete Ticket', async () => {
+        const { error } = await sb.from('support_tickets').delete().eq('id', id);
+        if (error) { showToast(error.message, 'error'); return; }
+        await logAudit('delete_ticket', title);
+        showToast('Ticket deleted.', 'success');
+        loadAllData();
+      });
     }
 
     function exportAuditCsv() {
