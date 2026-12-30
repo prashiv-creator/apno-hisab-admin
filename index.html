@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apno Hisab — Admin Console</title>
+  <link rel="icon" href="./logo.png" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --surface: #111c2e;
+      --surface-2: #18263c;
+      --border: #22324a;
+      --text: #f8fafc;
+      --muted: #8fa3bf;
+      --teal: #0d9488;
+      --teal-soft: rgba(13, 148, 136, 0.16);
+      --green: #4ade80;
+      --amber: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --red: #f87171;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --blue: #60a5fa;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    button, input, select, textarea { font-family: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    /* Login Gate */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.4);
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .brand-row img { width: 42px; height: 42px; border-radius: 12px; }
+    .brand-title { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+    .brand-sub { font-size: 12px; color: var(--teal); font-weight: 700; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pill-teal { background: var(--teal-soft); color: #5eead4; }
+    .pill-amber { background: var(--amber-soft); color: var(--amber); }
+    .pill-red { background: var(--red-soft); color: var(--red); }
+
+    label.lbl {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      margin-top: 14px;
+    }
+    input[type="text"], input[type="email"], input[type="number"], select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 11px 13px;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--teal); }
+    textarea { min-height: 82px; resize: vertical; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--teal); color: #fff; }
+    .btn-outline { background: var(--surface-2); border-color: var(--border); color: var(--text); }
+    .btn-danger { background: var(--red-soft); border-color: rgba(248,113,113,0.4); color: var(--red); }
+    .btn-block { width: 100%; margin-top: 14px; }
+    .msg { font-size: 12.5px; margin-top: 10px; line-height: 1.5; }
+
+    /* App Layout */
+    .shell { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 11px;
+      padding: 11px 13px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-btn:hover { background: var(--surface-2); color: var(--text); }
+    .nav-btn.active { background: var(--teal-soft); color: #5eead4; }
+    .sidebar-foot {
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .main { padding: 26px 32px; max-width: 1200px; width: 100%; }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .topbar h1 { font-size: 24px; font-weight: 900; letter-spacing: -0.4px; }
+    .guardrail {
+      background: var(--teal-soft);
+      border: 1px solid rgba(13, 148, 136, 0.35);
+      color: #99f6e4;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-card, .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .kpi-lbl { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 30px; font-weight: 900; margin-top: 6px; letter-spacing: -0.6px; }
+    .card h2 { font-size: 16px; font-weight: 800; margin-bottom: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .row-between:last-child { border-bottom: none; }
+    .item-title { font-size: 14px; font-weight: 700; }
+    .item-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background: var(--border); border-radius: 999px; transition: 0.2s;
+    }
+    .slider:before {
+      content: ""; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px;
+      background: #fff; border-radius: 50%; transition: 0.2s;
+    }
+    .switch input:checked + .slider { background: var(--teal); }
+    .switch input:checked + .slider:before { transform: translateX(20px); }
+
+    .preview-box {
+      background: var(--teal-soft);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .status-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+    .hidden { display: none !important; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
+    .table-wrap { overflow-x: auto; }
+    .code-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      margin-top: 12px;
+      color: #a5f3fc;
+    }
+
+    @media (max-width: 820px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); padding: 10px; }
+      .brand-row, .sidebar-foot { display: none; }
+      .nav-btn { white-space: nowrap; padding: 8px 12px; font-size: 12.5px; }
+      .main { padding: 18px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- LOGIN GATE -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div class="brand-row">
+        <img src="./logo.png" alt="Apno Hisab" />
+        <div>
+          <div class="brand-title">Apno Hisab Admin</div>
+          <div class="brand-sub">Founder Ops Console</div>
+        </div>
+      </div>
+      <span class="pill pill-teal">🔒 Restricted • Super Admin Only</span>
+
+      <div id="emailStep">
+        <label class="lbl" for="loginEmail">Admin Email</label>
+        <input id="loginEmail" type="email" value="pra.business123@gmail.com" placeholder="pra.business123@gmail.com" />
+        <button class="btn btn-primary btn-block" onclick="sendOtp()">Send 6-Digit Login OTP</button>
+      </div>
+
+      <div id="otpStep" class="hidden">
+        <label class="lbl" for="loginOtp">Enter 6-Digit OTP</label>
+        <input id="loginOtp" type="text" maxlength="6" placeholder="123456" />
+        <button class="btn btn-primary btn-block" onclick="verifyOtp()">Verify &amp; Open Console</button>
+        <button class="btn btn-outline btn-block" onclick="backToEmail()">Change Email</button>
+      </div>
+
+      <div id="loginMsg" class="msg" style="color:var(--muted);"></div>
+    </div>
+  </div>
+
+  <!-- ACCESS DENIED -->
+  <div id="deniedView" class="login-wrap hidden">
+    <div class="login-card" style="text-align:center;">
+      <div style="font-size:42px;margin-bottom:10px;">⛔</div>
+      <h2 style="margin-bottom:8px;">Admin Access Only</h2>
+      <p id="deniedEmail" style="font-size:13px;color:var(--muted);margin-bottom:18px;"></p>
+      <button class="btn btn-danger btn-block" onclick="signOut()">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- ADMIN CONSOLE SHELL -->
+  <div id="appView" class="shell hidden">
+    <aside class="sidebar">
+      <div class="brand-row" style="padding:4px 6px 12px;">
+        <img src="./logo.png" alt="Apno Hisab" style="width:34px;height:34px;" />
+        <div>
+          <div class="brand-title" style="font-size:16px;">Apno Hisab</div>
+          <div class="brand-sub" style="font-size:11px;">Admin Console</div>
+        </div>
+      </div>
+      <button class="nav-btn active" data-tab="overview" onclick="switchTab('overview')">📊 Overview</button>
+      <button class="nav-btn" data-tab="releases" onclick="switchTab('releases')">🚀 Releases</button>
+      <button class="nav-btn" data-tab="flags" onclick="switchTab('flags')">🚩 Feature Flags</button>
+      <button class="nav-btn" data-tab="parsers" onclick="switchTab('parsers')">🧠 Parser Hub</button>
+      <button class="nav-btn" data-tab="notices" onclick="switchTab('notices')">📣 Announcements</button>
+      <button class="nav-btn" data-tab="inbox" onclick="switchTab('inbox')">📬 Support Inbox</button>
+      <button class="nav-btn" data-tab="audit" onclick="switchTab('audit')">🧾 Audit Logs</button>
+
+      <div class="sidebar-foot">
+        <div>Signed in as<br/><strong id="sidebarEmail" style="color:var(--text);"></strong></div>
+        <button class="btn btn-danger" style="padding:8px 12px;font-size:12px;" onclick="signOut()">Log Out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h1 id="pageTitle">Executive Overview</h1>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Apno Hisab Ops • Zero Financial Data Access</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="loadAllData()">↻ Refresh</button>
+          <a class="btn btn-primary" href="https://apnohisab.vercel.app" target="_blank" rel="noopener">Live Site ↗</a>
+        </div>
+      </div>
+
+      <div class="guardrail">
+        🔒 <strong>Strict Privacy Guardrail:</strong> Admins cannot view users' personal Spends, Khata+ Udhaar entries, EMIs, Bill Vault photos, or raw SMS text.
+      </div>
+      <div id="schemaAlert" class="hidden" style="background:var(--amber-soft);border:1px solid var(--amber);color:#fde68a;padding:12px 14px;border-radius:12px;margin-bottom:18px;font-size:12.5px;"></div>
+
+      <!-- TAB: OVERVIEW -->
+      <section id="tab-overview">
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-lbl">Total Users</div><div class="kpi-val" id="kpiUsers" style="color:#5eead4;">—</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">Open Tickets</div><div class="kpi-val" id="kpiTickets" style="color:var(--amber);">—</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">Active Parser Rules</div><div class="kpi-val" id="kpiRules" style="color:var(--blue);">—</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">Enabled Flags</div><div class="kpi-val" id="kpiFlags" style="color:var(--purple);">—</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Live Public Release (<code>version.json</code>)</h2>
+            <div id="liveVerBox" style="font-size:13.5px;line-height:1.8;color:var(--muted);">Loading...</div>
+          </div>
+          <div class="card">
+            <h2>Quick Founder Links</h2>
+            <div class="row-between"><div><div class="item-title">Public Website</div><div class="item-sub">apnohisab.vercel.app</div></div><a class="btn btn-outline" href="https://apnohisab.vercel.app" target="_blank">Open</a></div>
+            <div class="row-between"><div><div class="item-title">GitHub Releases</div><div class="item-sub">Upload signed APKs &amp; check SHA-256</div></div><a class="btn btn-outline" href="https://github.com/prashiv-creator/apno-hisab-web/releases" target="_blank">Open</a></div>
+            <div class="row-between"><div><div class="item-title">Privacy Policy</div><div class="item-sub">apnohisab.vercel.app/privacy.html</div></div><a class="btn btn-outline" href="https://apnohisab.vercel.app/privacy.html" target="_blank">Open</a></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: RELEASES -->
+      <section id="tab-releases" class="hidden">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Publish New Release</h2>
+            <label class="lbl">Flavor</label>
+            <select id="relFlavor"><option value="direct">direct (Website APK)</option><option value="playstore">playstore (Google Play)</option></select>
+            <div style="display:flex;gap:10px;">
+              <div style="flex:1;"><label class="lbl">Version Name</label><input id="relVerName" type="text" placeholder="2.2.2" /></div>
+              <div style="flex:1;"><label class="lbl">Version Code</label><input id="relVerCode" type="number" placeholder="4" /></div>
+            </div>
+            <label class="lbl">APK Download URL</label>
+            <input id="relApkUrl" type="text" placeholder="https://github.com/prashiv-creator/apno-hisab-web/releases/download/..." />
+            <label class="lbl">SHA-256 Checksum</label>
+            <input id="relSha" type="text" placeholder="Optional SHA-256 hex" />
+            <label class="lbl">Changelog</label>
+            <textarea id="relLog" placeholder="What's new in this release?"></textarea>
+            <div class="row-between" style="border:none;padding:10px 0 0;">
+              <span class="item-title">Force Update</span>
+              <label class="switch"><input id="relForce" type="checkbox" /><span class="slider"></span></label>
+            </div>
+            <button class="btn btn-primary btn-block" onclick="publishRelease()">Save Release &amp; Generate version.json</button>
+            <div id="generatedJson" class="code-box hidden"></div>
+          </div>
+          <div class="card">
+            <h2>Release History (<code>app_releases</code>)</h2>
+            <div id="releasesList" style="font-size:13px;color:var(--muted);">Loading...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: FEATURE FLAGS -->
+      <section id="tab-flags" class="hidden">
+        <div class="card">
+          <h2>Remote Feature Flags</h2>
+          <div id="flagsList" style="color:var(--muted);font-size:13px;">Loading...</div>
+        </div>
+      </section>
+
+      <!-- TAB: PARSERS -->
+      <section id="tab-parsers" class="hidden">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Live SMS Regex Tester Sandbox</h2>
+            <label class="lbl">Paste Sanitized Sample Alert</label>
+            <textarea id="sampleSms" oninput="runRegexSandbox()">Rs.450.00 debited from A/c XX4821 on 30-Dec-26 to SWIGGY via UPI. Avl Bal Rs.12,340.</textarea>
+            <div id="regexResult" class="preview-box"></div>
+          </div>
+          <div class="card">
+            <h2>Add OTA Bank Rule</h2>
+            <label class="lbl">Sender ID</label><input id="ruleSender" type="text" placeholder="HDFCBK" />
+            <label class="lbl">Bank Name</label><input id="ruleBank" type="text" placeholder="HDFC Bank" />
+            <label class="lbl">Regex Pattern</label><input id="ruleRegex" type="text" placeholder="(?:rs\.?|inr)\s*([\d,]+(?:\.\d{1,2})?)" />
+            <button class="btn btn-primary btn-block" onclick="addParserRule()">Add Parser Rule</button>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px;">
+          <h2>Active OTA Parser Rules</h2>
+          <div id="rulesList" style="font-size:13px;color:var(--muted);">Loading...</div>
+        </div>
+      </section>
+
+      <!-- TAB: ANNOUNCEMENTS -->
+      <section id="tab-notices" class="hidden">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Create In-App Banner</h2>
+            <label class="lbl">Title</label><input id="noticeTitle" type="text" placeholder="v2.2.2 is live!" />
+            <label class="lbl">Message</label><textarea id="noticeBody" placeholder="Faster UPI parsing & Privacy Mode improvements."></textarea>
+            <label class="lbl">Flavor Scope</label>
+            <select id="noticeScope"><option value="all">all</option><option value="direct">direct</option><option value="playstore">playstore</option></select>
+            <button class="btn btn-primary btn-block" onclick="addNotice()">Publish Announcement</button>
+          </div>
+          <div class="card">
+            <h2>Active Banners</h2>
+            <div id="noticesList" style="font-size:13px;color:var(--muted);">Loading...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: INBOX -->
+      <section id="tab-inbox" class="hidden">
+        <div class="card">
+          <h2>Support &amp; Missing Bank Inbox</h2>
+          <div id="ticketsList" style="font-size:13px;color:var(--muted);">Loading...</div>
+        </div>
+      </section>
+
+      <!-- TAB: AUDIT LOGS -->
+      <section id="tab-audit" class="hidden">
+        <div class="card">
+          <h2>Immutable Admin Audit Trail</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Time</th><th>Admin</th><th>Action</th><th>Target</th></tr></thead>
+              <tbody id="auditBody"><tr><td colspan="4" style="color:var(--muted);">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://itcvljkszqrtqyineccx.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_Q2lcOkFfi34krgrTKHexYw_g2LZi75E';
+    const ADMIN_EMAILS = ['pra.business123@gmail.com'];
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let currentSession = null;
+    const TITLES = {
+      overview: 'Executive Overview',
+      releases: 'Releases & Force Update',
+      flags: 'Remote Feature Flags',
+      parsers: 'Bank & UPI Parser Hub',
+      notices: 'In-App Announcements',
+      inbox: 'Support & Missing Bank Inbox',
+      audit: 'Admin Audit Logs'
+    };
+
+    function isAllowed(email) {
+      return !!email && ADMIN_EMAILS.includes(email.trim().toLowerCase());
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function showView(name) {
+      ['loginView','deniedView','appView'].forEach(id => document.getElementById(id).classList.toggle('hidden', id !== name));
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      Object.keys(TITLES).forEach(k => document.getElementById('tab-' + k).classList.toggle('hidden', k !== tab));
+      document.getElementById('pageTitle').textContent = TITLES[tab];
+    }
+
+    async function sendOtp() {
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const msg = document.getElementById('loginMsg');
+      if (!email) { msg.textContent = 'Enter your admin email.'; return; }
+      msg.textContent = 'Sending OTP...';
+      const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+      if (error) { msg.style.color = 'var(--red)'; msg.textContent = error.message; return; }
+      msg.style.color = 'var(--green)';
+      msg.textContent = 'OTP sent! Check your email inbox.';
+      document.getElementById('emailStep').classList.add('hidden');
+      document.getElementById('otpStep').classList.remove('hidden');
+    }
+
+    function backToEmail() {
+      document.getElementById('otpStep').classList.add('hidden');
+      document.getElementById('emailStep').classList.remove('hidden');
+    }
+
+    async function verifyOtp() {
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const token = document.getElementById('loginOtp').value.trim();
+      const msg = document.getElementById('loginMsg');
+      msg.textContent = 'Verifying...';
+      const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
+      if (error) { msg.style.color = 'var(--red)'; msg.textContent = error.message; }
+    }
+
+    async function signOut() {
+      await sb.auth.signOut();
+    }
+
+    async function logAudit(action, target_id, metadata = {}) {
+      if (!currentSession) return;
+      await sb.from('admin_audit_logs').insert({
+        admin_id: currentSession.user.id,
+        admin_email: currentSession.user.email,
+        action, target_id, metadata
+      });
+    }
+
+    function runRegexSandbox() {
+      const text = document.getElementById('sampleSms').value;
+      const box = document.getElementById('regexResult');
+      const amtM = text.match(/(?:rs\.?|inr|₹)\s*([\d,]+(?:\.\d{1,2})?)/i);
+      const last4M = text.match(/(?:xx|\*+|ending(?:\s+with)?|a\/c\s*x*)\s*(\d{4})\b/i);
+      const merchM = text.match(/(?:to|at|towards)\s+([a-z0-9 &._-]{2,28})/i);
+      const mode = /upi|gpay|phonepe|paytm/i.test(text) ? 'UPI' : /credit\s*card|\bcc\b/i.test(text) ? 'Credit Card' : 'Bank';
+      if (!amtM) { box.innerHTML = '<span style="color:var(--red);">No amount detected in sample text.</span>'; return; }
+      box.innerHTML = `Amount: <strong>₹${esc(amtM[1])}</strong> &nbsp;•&nbsp; Mode: <strong>${mode}</strong><br/>Merchant: <strong>${esc((merchM?.[1] || 'Unknown').trim())}</strong> &nbsp;•&nbsp; Card Last4: <strong>${esc(last4M?.[1] || '—')}</strong>`;
+    }
+
+    async function loadAllData() {
+      const alertBox = document.getElementById('schemaAlert');
+      alertBox.classList.add('hidden');
+
+      // Live public version.json
+      fetch('https://apnohisab.vercel.app/version.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : null)
+        .then(v => {
+          document.getElementById('liveVerBox').innerHTML = v
+            ? `Version: <strong style="color:var(--text);">v${esc(v.latestVersionName)}</strong> (code ${v.latestVersionCode})<br/>Force Update: <strong style="color:${v.forceUpdate ? 'var(--red)' : 'var(--green)'};">${v.forceUpdate ? 'ON' : 'OFF'}</strong><br/>Changelog: ${esc(v.changelog || '')}`
+            : 'Unable to fetch version.json';
+        }).catch(() => {});
+
+      const [opsRes, relRes, flagRes, ruleRes, noticeRes, ticketRes, auditRes] = await Promise.all([
+        sb.rpc('get_admin_ops_summary'),
+        sb.from('app_releases').select('*').order('version_code', { ascending: false }).limit(20),
+        sb.from('feature_flags').select('*').order('key'),
+        sb.from('parser_rules').select('*').order('sender_id'),
+        sb.from('in_app_notices').select('*').order('created_at', { ascending: false }).limit(20),
+        sb.from('support_tickets').select('*').order('created_at', { ascending: false }).limit(50),
+        sb.from('admin_audit_logs').select('*').order('created_at', { ascending: false }).limit(40),
+      ]);
+
+      if (opsRes.error) {
+        alertBox.classList.remove('hidden');
+        alertBox.innerHTML = 'Run <code>supabase/admin_console_schema.sql</code> in Supabase SQL Editor to activate all 7 admin tables &amp; live KPIs.';
+      } else {
+        const d = opsRes.data || {};
+        document.getElementById('kpiUsers').textContent = d.total_users ?? '0';
+        document.getElementById('kpiTickets').textContent = d.open_tickets ?? '0';
+        document.getElementById('kpiRules').textContent = d.active_parser_rules ?? '0';
+        document.getElementById('kpiFlags').textContent = d.enabled_flags ?? '0';
+      }
+
+      document.getElementById('releasesList').innerHTML = (relRes.data && relRes.data.length)
+        ? relRes.data.map(r => `<div class="row-between"><div><div class="item-title">${esc(r.flavor)} • v${esc(r.version_name)} (code ${r.version_code})</div><div class="item-sub">${esc(r.changelog)}</div></div><span class="pill ${r.force_update ? 'pill-red' : 'pill-teal'}">${r.force_update ? 'FORCE' : 'LIVE'}</span></div>`).join('')
+        : 'No releases saved in DB yet.';
+
+      document.getElementById('flagsList').innerHTML = (flagRes.data && flagRes.data.length)
+        ? flagRes.data.map(f => `<div class="row-between"><div><div class="item-title">${esc(f.key)}</div><div class="item-sub">${esc(f.description)} • Scope: ${esc(f.flavor_scope)}</div></div><label class="switch"><input type="checkbox" ${f.enabled ? 'checked' : ''} onchange="toggleFlag('${esc(f.key)}', this.checked)" /><span class="slider"></span></label></div>`).join('')
+        : 'No feature flags found.';
+
+      document.getElementById('rulesList').innerHTML = (ruleRes.data && ruleRes.data.length)
+        ? ruleRes.data.map(r => `<div class="row-between"><div><div class="item-title">${esc(r.bank_name)} (${esc(r.sender_id)}) • v${r.rule_version}</div><div class="item-sub"><code>${esc(r.regex_pattern)}</code></div></div><span class="pill ${r.is_active ? 'pill-teal' : 'pill-amber'}">${r.is_active ? 'ACTIVE' : 'OFF'}</span></div>`).join('')
+        : 'No custom OTA rules yet. Built-in parser covers 16 Indian banks & UPI apps.';
+
+      document.getElementById('noticesList').innerHTML = (noticeRes.data && noticeRes.data.length)
+        ? noticeRes.data.map(n => `<div class="row-between"><div><div class="item-title">${esc(n.title)}</div><div class="item-sub">${esc(n.body)} (${esc(n.flavor_scope)})</div></div><span class="pill ${n.is_active ? 'pill-teal' : 'pill-amber'}">${n.is_active ? 'LIVE' : 'OFF'}</span></div>`).join('')
+        : 'No active announcements.';
+
+      document.getElementById('ticketsList').innerHTML = (ticketRes.data && ticketRes.data.length)
+        ? ticketRes.data.map(t => `<div class="row-between" style="flex-direction:column;align-items:flex-start;"><div class="item-title">[${esc(t.type.toUpperCase())}] ${esc(t.title)}</div><div class="status-chips">${['open','in_progress','resolved'].map(s => `<button class="chip ${t.status===s?'active':''}" onclick="setTicketStatus('${t.id}','${s}')">${s.replace('_',' ')}</button>`).join('')}</div></div>`).join('')
+        : 'Inbox is empty — no open tickets!';
+
+      document.getElementById('auditBody').innerHTML = (auditRes.data && auditRes.data.length)
+        ? auditRes.data.map(a => `<tr><td>${new Date(a.created_at).toLocaleString('en-IN')}</td><td>${esc(a.admin_email)}</td><td><strong>${esc(a.action)}</strong></td><td>${esc(a.target_id)}</td></tr>`).join('')
+        : '<tr><td colspan="4" style="color:var(--muted);">No actions logged yet.</td></tr>';
+    }
+
+    async function toggleFlag(key, enabled) {
+      await sb.from('feature_flags').update({ enabled, updated_at: new Date().toISOString() }).eq('key', key);
+      await logAudit('toggle_flag', key, { enabled });
+      loadAllData();
+    }
+
+    async function publishRelease() {
+      const flavor = document.getElementById('relFlavor').value;
+      const version_name = document.getElementById('relVerName').value.trim();
+      const version_code = Number(document.getElementById('relVerCode').value);
+      const apk_url = document.getElementById('relApkUrl').value.trim();
+      const sha256 = document.getElementById('relSha').value.trim();
+      const changelog = document.getElementById('relLog').value.trim();
+      const force_update = document.getElementById('relForce').checked;
+      if (!version_name || !version_code) return alert('Enter Version Name & Code');
+      await sb.from('app_releases').insert({ flavor, version_name, version_code, apk_url, sha256, changelog, force_update });
+      await logAudit('publish_release', `${flavor}-v${version_name}`, { force_update });
+      const box = document.getElementById('generatedJson');
+      box.classList.remove('hidden');
+      box.textContent = JSON.stringify({ latestVersionCode: version_code, latestVersionName: version_name, apkUrl: apk_url, forceUpdate: force_update, changelog }, null, 2);
+      loadAllData();
+    }
+
+    async function addParserRule() {
+      const sender_id = document.getElementById('ruleSender').value.trim().toUpperCase();
+      const bank_name = document.getElementById('ruleBank').value.trim();
+      const regex_pattern = document.getElementById('ruleRegex').value.trim();
+      if (!sender_id || !bank_name || !regex_pattern) return alert('Fill all parser fields');
+      await sb.from('parser_rules').insert({ sender_id, bank_name, regex_pattern });
+      await logAudit('add_parser_rule', sender_id, { bank_name });
+      document.getElementById('ruleSender').value = '';
+      document.getElementById('ruleBank').value = '';
+      document.getElementById('ruleRegex').value = '';
+      loadAllData();
+    }
+
+    async function addNotice() {
+      const title = document.getElementById('noticeTitle').value.trim();
+      const body = document.getElementById('noticeBody').value.trim();
+      const flavor_scope = document.getElementById('noticeScope').value;
+      if (!title || !body) return alert('Enter title & message');
+      await sb.from('in_app_notices').insert({ title, body, flavor_scope });
+      await logAudit('publish_notice', title, { flavor_scope });
+      document.getElementById('noticeTitle').value = '';
+      document.getElementById('noticeBody').value = '';
+      loadAllData();
+    }
+
+    async function setTicketStatus(id, status) {
+      await sb.from('support_tickets').update({ status }).eq('id', id);
+      await logAudit('ticket_status', id, { status });
+      loadAllData();
+    }
+
+    sb.auth.onAuthStateChange((_event, session) => {
+      currentSession = session;
+      if (!session) { showView('loginView'); return; }
+      if (!isAllowed(session.user.email)) {
+        document.getElementById('deniedEmail').textContent = `${session.user.email} is not authorized.`;
+        showView('deniedView');
+        return;
+      }
+      document.getElementById('sidebarEmail').textContent = session.user.email;
+      showView('appView');
+      runRegexSandbox();
+      loadAllData();
+    });
+  </script>
+</body>
+</html>
