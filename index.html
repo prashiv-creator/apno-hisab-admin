@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,7 +7,7 @@
   <link rel="icon" href="./logo.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root {
+    :root, [data-theme="dark"] {
       --bg: #0b1220;
       --surface: #111c2e;
       --surface-2: #18263c;
@@ -16,6 +16,7 @@
       --muted: #8fa3bf;
       --teal: #0d9488;
       --teal-soft: rgba(13, 148, 136, 0.16);
+      --teal-text: #5eead4;
       --green: #4ade80;
       --amber: #fbbf24;
       --amber-soft: rgba(245, 158, 11, 0.16);
@@ -23,6 +24,30 @@
       --red-soft: rgba(239, 68, 68, 0.16);
       --blue: #60a5fa;
       --purple: #a78bfa;
+      --code-bg: #070d18;
+      --code-text: #a5f3fc;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.4);
+    }
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --teal: #0d9488;
+      --teal-soft: rgba(13, 148, 136, 0.12);
+      --teal-text: #0f766e;
+      --green: #16a34a;
+      --amber: #d97706;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --red: #dc2626;
+      --red-soft: rgba(239, 68, 68, 0.12);
+      --blue: #2563eb;
+      --purple: #7c3aed;
+      --code-bg: #0f172a;
+      --code-text: #99f6e4;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -30,9 +55,17 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
+      transition: background 0.18s ease, color 0.18s ease;
     }
     button, input, select, textarea { font-family: inherit; }
     a { color: inherit; text-decoration: none; }
+    mark.hl {
+      background: rgba(13, 148, 136, 0.35);
+      color: inherit;
+      padding: 0 3px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
 
     /* Login Gate */
     .login-wrap {
@@ -49,7 +82,7 @@
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 32px;
-      box-shadow: 0 18px 50px rgba(0,0,0,0.4);
+      box-shadow: var(--shadow);
     }
     .brand-row {
       display: flex;
@@ -60,16 +93,18 @@
     .brand-row img { width: 42px; height: 42px; border-radius: 12px; }
     .brand-title { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
     .brand-sub { font-size: 12px; color: var(--teal); font-weight: 700; }
+
     .pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       padding: 4px 10px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
+      white-space: nowrap;
     }
-    .pill-teal { background: var(--teal-soft); color: #5eead4; }
+    .pill-teal { background: var(--teal-soft); color: var(--teal-text); }
     .pill-amber { background: var(--amber-soft); color: var(--amber); }
     .pill-red { background: var(--red-soft); color: var(--red); }
 
@@ -81,38 +116,42 @@
       margin-bottom: 6px;
       margin-top: 14px;
     }
-    input[type="text"], input[type="email"], input[type="number"], select, textarea {
+    input[type="text"], input[type="email"], input[type="number"], input[type="date"], input[type="search"], select, textarea {
       width: 100%;
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 11px;
-      padding: 11px 13px;
-      font-size: 14px;
+      padding: 10px 13px;
+      font-size: 13.5px;
       outline: none;
     }
     input:focus, select:focus, textarea:focus { border-color: var(--teal); }
-    textarea { min-height: 82px; resize: vertical; }
+    textarea { min-height: 78px; resize: vertical; }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 11px 16px;
-      border-radius: 11px;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
       border: 1px solid transparent;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       transition: opacity 0.15s, transform 0.1s;
+      white-space: nowrap;
     }
-    .btn:hover { opacity: 0.92; }
-    .btn:active { transform: scale(0.98); }
+    .btn:hover:not(:disabled) { opacity: 0.92; }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sm { padding: 6px 10px; font-size: 11.5px; border-radius: 8px; }
     .btn-primary { background: var(--teal); color: #fff; }
     .btn-outline { background: var(--surface-2); border-color: var(--border); color: var(--text); }
     .btn-danger { background: var(--red-soft); border-color: rgba(248,113,113,0.4); color: var(--red); }
     .btn-block { width: 100%; margin-top: 14px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .msg { font-size: 12.5px; margin-top: 10px; line-height: 1.5; }
 
     /* App Layout */
@@ -123,7 +162,7 @@
       padding: 20px 14px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
     .nav-btn {
       width: 100%;
@@ -132,7 +171,7 @@
       color: var(--muted);
       border: none;
       border-radius: 11px;
-      padding: 11px 13px;
+      padding: 10px 13px;
       font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
@@ -141,7 +180,7 @@
       gap: 10px;
     }
     .nav-btn:hover { background: var(--surface-2); color: var(--text); }
-    .nav-btn.active { background: var(--teal-soft); color: #5eead4; }
+    .nav-btn.active { background: var(--teal-soft); color: var(--teal-text); }
     .sidebar-foot {
       margin-top: auto;
       border-top: 1px solid var(--border);
@@ -153,31 +192,33 @@
       gap: 10px;
     }
 
-    .main { padding: 26px 32px; max-width: 1200px; width: 100%; }
+    .main { padding: 24px 28px; max-width: 1260px; width: 100%; }
     .topbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
-    .topbar h1 { font-size: 24px; font-weight: 900; letter-spacing: -0.4px; }
+    .topbar h1 { font-size: 23px; font-weight: 900; letter-spacing: -0.4px; }
+    .topbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .global-search { width: 220px; padding: 8px 12px !important; font-size: 13px !important; }
     .guardrail {
       background: var(--teal-soft);
       border: 1px solid rgba(13, 148, 136, 0.35);
-      color: #99f6e4;
+      color: var(--teal-text);
       border-radius: 12px;
       padding: 11px 14px;
       font-size: 12.5px;
       font-weight: 600;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 14px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .kpi-card, .card {
       background: var(--surface);
@@ -185,10 +226,10 @@
       border-radius: 16px;
       padding: 18px;
     }
-    .kpi-lbl { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); font-weight: 700; }
+    .kpi-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); font-weight: 700; }
     .kpi-val { font-size: 30px; font-weight: 900; margin-top: 6px; letter-spacing: -0.6px; }
-    .card h2 { font-size: 16px; font-weight: 800; margin-bottom: 12px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .card h2 { font-size: 15.5px; font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; }
 
     .row-between {
       display: flex;
@@ -199,17 +240,18 @@
       border-bottom: 1px solid var(--border);
     }
     .row-between:last-child { border-bottom: none; }
+    .row-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; flex-wrap: wrap; }
     .item-title { font-size: 14px; font-weight: 700; }
-    .item-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .item-sub { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
 
-    .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+    .switch { position: relative; display: inline-block; width: 42px; height: 22px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider {
       position: absolute; cursor: pointer; inset: 0;
       background: var(--border); border-radius: 999px; transition: 0.2s;
     }
     .slider:before {
-      content: ""; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px;
+      content: ""; position: absolute; height: 16px; width: 16px; left: 3px; bottom: 3px;
       background: #fff; border-radius: 50%; transition: 0.2s;
     }
     .switch input:checked + .slider { background: var(--teal); }
@@ -221,8 +263,23 @@
       padding: 12px 14px;
       margin-top: 12px;
       font-size: 13px;
-      line-height: 1.7;
+      line-height: 1.65;
     }
+    .highlight-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      word-break: break-word;
+    }
+    .progress-row { margin-bottom: 11px; }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-bottom: 5px; }
+    .progress-track { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--teal); border-radius: 999px; }
+
     .status-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
     .chip {
       border: 1px solid var(--border);
@@ -237,11 +294,11 @@
     .chip.active { background: var(--teal); border-color: var(--teal); color: #fff; }
     .hidden { display: none !important; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
     th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
     .table-wrap { overflow-x: auto; }
     .code-box {
-      background: var(--bg);
+      background: var(--code-bg);
       border: 1px solid var(--border);
       border-radius: 11px;
       padding: 12px;
@@ -249,15 +306,79 @@
       font-size: 12px;
       white-space: pre-wrap;
       margin-top: 12px;
-      color: #a5f3fc;
+      color: var(--code-text);
+      overflow-x: auto;
+    }
+    code.inline {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
-    @media (max-width: 820px) {
+    /* Toasts */
+    #toastWrap {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 9999;
+      max-width: 340px;
+    }
+    .toast {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--teal);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      animation: toastIn 0.2s ease;
+    }
+    .toast.success { border-left-color: var(--green); }
+    .toast.error { border-left-color: var(--red); }
+    .toast.info { border-left-color: var(--blue); }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Confirm Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9000;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    .modal-card h3 { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
+    .modal-card p { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 18px; }
+
+    @media (max-width: 860px) {
       .shell { grid-template-columns: 1fr; }
       .sidebar { flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); padding: 10px; }
       .brand-row, .sidebar-foot { display: none; }
-      .nav-btn { white-space: nowrap; padding: 8px 12px; font-size: 12.5px; }
-      .main { padding: 18px 16px; }
+      .nav-btn { white-space: nowrap; padding: 8px 11px; font-size: 12px; }
+      .main { padding: 16px; }
+      .global-search { width: 100%; }
     }
   </style>
 </head>
@@ -277,13 +398,13 @@
       <div id="emailStep">
         <label class="lbl" for="loginEmail">Admin Email</label>
         <input id="loginEmail" type="email" value="pra.business123@gmail.com" placeholder="pra.business123@gmail.com" />
-        <button class="btn btn-primary btn-block" onclick="sendOtp()">Send 6-Digit Login OTP</button>
+        <button id="sendOtpBtn" class="btn btn-primary btn-block" onclick="sendOtp()">Send 6-Digit Login OTP</button>
       </div>
 
       <div id="otpStep" class="hidden">
         <label class="lbl" for="loginOtp">Enter 6-Digit OTP</label>
         <input id="loginOtp" type="text" maxlength="6" placeholder="123456" />
-        <button class="btn btn-primary btn-block" onclick="verifyOtp()">Verify &amp; Open Console</button>
+        <button id="verifyOtpBtn" class="btn btn-primary btn-block" onclick="verifyOtp()">Verify &amp; Open Console</button>
         <button class="btn btn-outline btn-block" onclick="backToEmail()">Change Email</button>
       </div>
 
@@ -301,6 +422,21 @@
     </div>
   </div>
 
+  <!-- CONFIRM MODAL -->
+  <div id="confirmModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 id="confirmTitle">Confirm Action</h3>
+      <p id="confirmBody">Are you sure? This action cannot be undone.</p>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn btn-outline" onclick="closeConfirm()">Cancel</button>
+        <button id="confirmOkBtn" class="btn btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastWrap"></div>
+
   <!-- ADMIN CONSOLE SHELL -->
   <div id="appView" class="shell hidden">
     <aside class="sidebar">
@@ -312,6 +448,7 @@
         </div>
       </div>
       <button class="nav-btn active" data-tab="overview" onclick="switchTab('overview')">📊 Overview</button>
+      <button class="nav-btn" data-tab="users" onclick="switchTab('users')">👥 Users</button>
       <button class="nav-btn" data-tab="releases" onclick="switchTab('releases')">🚀 Releases</button>
       <button class="nav-btn" data-tab="flags" onclick="switchTab('flags')">🚩 Feature Flags</button>
       <button class="nav-btn" data-tab="parsers" onclick="switchTab('parsers')">🧠 Parser Hub</button>
@@ -321,7 +458,7 @@
 
       <div class="sidebar-foot">
         <div>Signed in as<br/><strong id="sidebarEmail" style="color:var(--text);"></strong></div>
-        <button class="btn btn-danger" style="padding:8px 12px;font-size:12px;" onclick="signOut()">Log Out</button>
+        <button class="btn btn-danger btn-sm" onclick="signOut()">Log Out</button>
       </div>
     </aside>
 
@@ -331,35 +468,68 @@
           <h1 id="pageTitle">Executive Overview</h1>
           <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Apno Hisab Ops • Zero Financial Data Access</div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-outline" onclick="loadAllData()">↻ Refresh</button>
-          <a class="btn btn-primary" href="https://apnohisab.vercel.app" target="_blank" rel="noopener">Live Site ↗</a>
+        <div class="topbar-controls">
+          <input id="globalSearch" class="global-search" type="search" placeholder="Search active tab..." oninput="applyGlobalSearch()" />
+          <button id="themeBtn" class="btn btn-outline btn-sm" onclick="toggleTheme()" title="Toggle Dark/Light Theme">☀️ Light</button>
+          <button class="btn btn-outline btn-sm" onclick="loadAllData()">↻ Refresh</button>
+          <a class="btn btn-primary btn-sm" href="https://apnohisab.vercel.app" target="_blank" rel="noopener">Live Site ↗</a>
         </div>
       </div>
 
       <div class="guardrail">
         🔒 <strong>Strict Privacy Guardrail:</strong> Admins cannot view users' personal Spends, Khata+ Udhaar entries, EMIs, Bill Vault photos, or raw SMS text.
       </div>
-      <div id="schemaAlert" class="hidden" style="background:var(--amber-soft);border:1px solid var(--amber);color:#fde68a;padding:12px 14px;border-radius:12px;margin-bottom:18px;font-size:12.5px;"></div>
+      <div id="schemaAlert" class="hidden" style="background:var(--amber-soft);border:1px solid var(--amber);color:var(--amber);padding:12px 14px;border-radius:12px;margin-bottom:18px;font-size:12.5px;font-weight:600;"></div>
 
       <!-- TAB: OVERVIEW -->
       <section id="tab-overview">
         <div class="kpi-grid">
-          <div class="kpi-card"><div class="kpi-lbl">Total Users</div><div class="kpi-val" id="kpiUsers" style="color:#5eead4;">—</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">Total Users</div><div class="kpi-val" id="kpiUsers" style="color:var(--teal-text);">—</div></div>
           <div class="kpi-card"><div class="kpi-lbl">Open Tickets</div><div class="kpi-val" id="kpiTickets" style="color:var(--amber);">—</div></div>
           <div class="kpi-card"><div class="kpi-lbl">Active Parser Rules</div><div class="kpi-val" id="kpiRules" style="color:var(--blue);">—</div></div>
           <div class="kpi-card"><div class="kpi-lbl">Enabled Flags</div><div class="kpi-val" id="kpiFlags" style="color:var(--purple);">—</div></div>
         </div>
         <div class="grid-2">
           <div class="card">
-            <h2>Live Public Release (<code>version.json</code>)</h2>
+            <h2>Live Public Release (<code class="inline">version.json</code>)</h2>
             <div id="liveVerBox" style="font-size:13.5px;line-height:1.8;color:var(--muted);">Loading...</div>
           </div>
           <div class="card">
-            <h2>Quick Founder Links</h2>
-            <div class="row-between"><div><div class="item-title">Public Website</div><div class="item-sub">apnohisab.vercel.app</div></div><a class="btn btn-outline" href="https://apnohisab.vercel.app" target="_blank">Open</a></div>
-            <div class="row-between"><div><div class="item-title">GitHub Releases</div><div class="item-sub">Upload signed APKs &amp; check SHA-256</div></div><a class="btn btn-outline" href="https://github.com/prashiv-creator/apno-hisab-web/releases" target="_blank">Open</a></div>
-            <div class="row-between"><div><div class="item-title">Privacy Policy</div><div class="item-sub">apnohisab.vercel.app/privacy.html</div></div><a class="btn btn-outline" href="https://apnohisab.vercel.app/privacy.html" target="_blank">Open</a></div>
+            <h2>App Version Adoption</h2>
+            <div id="versionAdoptionBox" style="font-size:13px;color:var(--muted);">Loading...</div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px;">
+          <h2>Quick Founder Links</h2>
+          <div class="row-between"><div><div class="item-title">Public Website</div><div class="item-sub">apnohisab.vercel.app</div></div><a class="btn btn-outline btn-sm" href="https://apnohisab.vercel.app" target="_blank" rel="noopener">Open</a></div>
+          <div class="row-between"><div><div class="item-title">GitHub Releases</div><div class="item-sub">Upload signed APKs &amp; verify SHA-256</div></div><a class="btn btn-outline btn-sm" href="https://github.com/prashiv-creator/apno-hisab-web/releases" target="_blank" rel="noopener">Open</a></div>
+          <div class="row-between"><div><div class="item-title">Privacy Policy</div><div class="item-sub">apnohisab.vercel.app/privacy.html</div></div><a class="btn btn-outline btn-sm" href="https://apnohisab.vercel.app/privacy.html" target="_blank" rel="noopener">Open</a></div>
+        </div>
+      </section>
+
+      <!-- TAB: USERS (Metadata Only) -->
+      <section id="tab-users" class="hidden">
+        <div class="card">
+          <h2>
+            <span>Registered Users (Metadata Only)</span>
+            <span id="usersCountPill" class="pill pill-teal">0 users</span>
+          </h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Email / User ID</th>
+                  <th>Signup Date</th>
+                  <th>Last Sign-In</th>
+                  <th>Flavor</th>
+                  <th>Version</th>
+                  <th>Onboarding</th>
+                </tr>
+              </thead>
+              <tbody id="usersBody">
+                <tr><td colspan="6" style="color:var(--muted);">Loading user metadata...</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </section>
@@ -385,11 +555,19 @@
               <span class="item-title">Force Update</span>
               <label class="switch"><input id="relForce" type="checkbox" /><span class="slider"></span></label>
             </div>
-            <button class="btn btn-primary btn-block" onclick="publishRelease()">Save Release &amp; Generate version.json</button>
-            <div id="generatedJson" class="code-box hidden"></div>
+            <button id="publishReleaseBtn" class="btn btn-primary btn-block" onclick="publishRelease()">Save Release &amp; Generate version.json</button>
+
+            <div id="generatedWrap" class="hidden">
+              <div id="generatedJson" class="code-box"></div>
+              <div class="btn-row">
+                <button class="btn btn-primary btn-sm" onclick="copyVersionJson()">📋 Copy version.json</button>
+                <button class="btn btn-outline btn-sm" onclick="downloadVersionJson()">⬇ Download version.json</button>
+                <button class="btn btn-outline btn-sm" onclick="copyReleasesHtmlCard()">🧩 Copy releases.html Card</button>
+              </div>
+            </div>
           </div>
           <div class="card">
-            <h2>Release History (<code>app_releases</code>)</h2>
+            <h2>Release History (<code class="inline">app_releases</code>)</h2>
             <div id="releasesList" style="font-size:13px;color:var(--muted);">Loading...</div>
           </div>
         </div>
@@ -411,13 +589,15 @@
             <label class="lbl">Paste Sanitized Sample Alert</label>
             <textarea id="sampleSms" oninput="runRegexSandbox()">Rs.450.00 debited from A/c XX4821 on 30-Dec-26 to SWIGGY via UPI. Avl Bal Rs.12,340.</textarea>
             <div id="regexResult" class="preview-box"></div>
+            <div id="regexHighlight" class="highlight-box"></div>
           </div>
           <div class="card">
             <h2>Add OTA Bank Rule</h2>
             <label class="lbl">Sender ID</label><input id="ruleSender" type="text" placeholder="HDFCBK" />
             <label class="lbl">Bank Name</label><input id="ruleBank" type="text" placeholder="HDFC Bank" />
-            <label class="lbl">Regex Pattern</label><input id="ruleRegex" type="text" placeholder="(?:rs\.?|inr)\s*([\d,]+(?:\.\d{1,2})?)" />
-            <button class="btn btn-primary btn-block" onclick="addParserRule()">Add Parser Rule</button>
+            <label class="lbl">Custom Regex Pattern (tested live on left)</label>
+            <input id="ruleRegex" type="text" placeholder="(?:rs\.?|inr)\s*([\d,]+(?:\.\d{1,2})?)" oninput="runRegexSandbox()" />
+            <button id="addRuleBtn" class="btn btn-primary btn-block" onclick="addParserRule()">Add Parser Rule</button>
           </div>
         </div>
         <div class="card" style="margin-top:16px;">
@@ -433,12 +613,20 @@
             <h2>Create In-App Banner</h2>
             <label class="lbl">Title</label><input id="noticeTitle" type="text" placeholder="v2.2.2 is live!" />
             <label class="lbl">Message</label><textarea id="noticeBody" placeholder="Faster UPI parsing & Privacy Mode improvements."></textarea>
-            <label class="lbl">Flavor Scope</label>
-            <select id="noticeScope"><option value="all">all</option><option value="direct">direct</option><option value="playstore">playstore</option></select>
-            <button class="btn btn-primary btn-block" onclick="addNotice()">Publish Announcement</button>
+            <div style="display:flex;gap:10px;">
+              <div style="flex:1;">
+                <label class="lbl">Flavor Scope</label>
+                <select id="noticeScope"><option value="all">all</option><option value="direct">direct</option><option value="playstore">playstore</option></select>
+              </div>
+              <div style="flex:1;">
+                <label class="lbl">Expires At (Optional)</label>
+                <input id="noticeExpiry" type="date" />
+              </div>
+            </div>
+            <button id="addNoticeBtn" class="btn btn-primary btn-block" onclick="addNotice()">Publish Announcement</button>
           </div>
           <div class="card">
-            <h2>Active Banners</h2>
+            <h2>Announcements (<code class="inline">in_app_notices</code>)</h2>
             <div id="noticesList" style="font-size:13px;color:var(--muted);">Loading...</div>
           </div>
         </div>
@@ -448,6 +636,16 @@
       <section id="tab-inbox" class="hidden">
         <div class="card">
           <h2>Support &amp; Missing Bank Inbox</h2>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <div class="status-chips" style="margin-top:0;">
+              <button class="chip active" data-tfilter="all" onclick="setTicketFilter('all')">All</button>
+              <button class="chip" data-tfilter="open" onclick="setTicketFilter('open')">Open</button>
+              <button class="chip" data-tfilter="in_progress" onclick="setTicketFilter('in_progress')">In Progress</button>
+              <button class="chip" data-tfilter="resolved" onclick="setTicketFilter('resolved')">Resolved</button>
+              <button class="chip" data-tfilter="missing_bank" onclick="setTicketFilter('missing_bank')">Missing Bank</button>
+            </div>
+            <input id="ticketSearch" type="search" placeholder="Filter tickets..." style="max-width:240px;" oninput="renderTickets()" />
+          </div>
           <div id="ticketsList" style="font-size:13px;color:var(--muted);">Loading...</div>
         </div>
       </section>
@@ -455,7 +653,10 @@
       <!-- TAB: AUDIT LOGS -->
       <section id="tab-audit" class="hidden">
         <div class="card">
-          <h2>Immutable Admin Audit Trail</h2>
+          <h2>
+            <span>Immutable Admin Audit Trail</span>
+            <button class="btn btn-outline btn-sm" onclick="exportAuditCsv()">⬇ Export CSV</button>
+          </h2>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Time</th><th>Admin</th><th>Action</th><th>Target</th></tr></thead>
@@ -471,11 +672,29 @@
     const SUPABASE_URL = 'https://itcvljkszqrtqyineccx.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_Q2lcOkFfi34krgrTKHexYw_g2LZi75E';
     const ADMIN_EMAILS = ['pra.business123@gmail.com'];
+    const THEME_KEY = 'apno_hisab_admin_theme';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let currentSession = null;
+    let activeTab = 'overview';
+    let globalQuery = '';
+    let ticketFilter = 'all';
+    let lastGeneratedRelease = null;
+    let pendingConfirmFn = null;
+
+    const state = {
+      releases: [],
+      flags: [],
+      rules: [],
+      notices: [],
+      tickets: [],
+      audits: [],
+      users: [],
+    };
+
     const TITLES = {
       overview: 'Executive Overview',
+      users: 'Users Directory',
       releases: 'Releases & Force Update',
       flags: 'Remote Feature Flags',
       parsers: 'Bank & UPI Parser Hub',
@@ -484,35 +703,115 @@
       audit: 'Admin Audit Logs'
     };
 
-    function isAllowed(email) {
-      return !!email && ADMIN_EMAILS.includes(email.trim().toLowerCase());
-    }
-
     function esc(s) {
       return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
 
+    function isAllowed(email) {
+      return !!email && ADMIN_EMAILS.includes(email.trim().toLowerCase());
+    }
+
+    /* ---------- Toast & Confirm Modal ---------- */
+    function showToast(message, type = 'info') {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = message;
+      wrap.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3800);
+    }
+
+    function openConfirm(title, body, okLabel, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmBody').textContent = body;
+      const btn = document.getElementById('confirmOkBtn');
+      btn.textContent = okLabel || 'Confirm';
+      pendingConfirmFn = onConfirm;
+      btn.onclick = async () => {
+        const fn = pendingConfirmFn;
+        closeConfirm();
+        if (fn) await fn();
+      };
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirm() {
+      pendingConfirmFn = null;
+      document.getElementById('confirmModal').classList.add('hidden');
+    }
+
+    async function withBtnLoading(btnId, label, fn) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return fn();
+      const orig = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = label || 'Saving...';
+      try {
+        return await fn();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = orig;
+      }
+    }
+
+    /* ---------- Theme ---------- */
+    function applyTheme(theme) {
+      const t = theme === 'light' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem(THEME_KEY, t);
+      const btn = document.getElementById('themeBtn');
+      if (btn) btn.textContent = t === 'light' ? '🌙 Dark' : '☀️ Light';
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    }
+    applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+
+    /* ---------- Views & Navigation ---------- */
     function showView(name) {
       ['loginView','deniedView','appView'].forEach(id => document.getElementById(id).classList.toggle('hidden', id !== name));
     }
 
     function switchTab(tab) {
+      activeTab = tab;
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       Object.keys(TITLES).forEach(k => document.getElementById('tab-' + k).classList.toggle('hidden', k !== tab));
       document.getElementById('pageTitle').textContent = TITLES[tab];
+      applyGlobalSearch();
     }
 
+    function applyGlobalSearch() {
+      globalQuery = (document.getElementById('globalSearch').value || '').trim().toLowerCase();
+      renderUsers();
+      renderReleases();
+      renderFlags();
+      renderRules();
+      renderNotices();
+      renderTickets();
+      renderAudits();
+    }
+
+    /* ---------- Auth ---------- */
     async function sendOtp() {
       const email = document.getElementById('loginEmail').value.trim().toLowerCase();
       const msg = document.getElementById('loginMsg');
-      if (!email) { msg.textContent = 'Enter your admin email.'; return; }
-      msg.textContent = 'Sending OTP...';
-      const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
-      if (error) { msg.style.color = 'var(--red)'; msg.textContent = error.message; return; }
-      msg.style.color = 'var(--green)';
-      msg.textContent = 'OTP sent! Check your email inbox.';
-      document.getElementById('emailStep').classList.add('hidden');
-      document.getElementById('otpStep').classList.remove('hidden');
+      if (!email) { showToast('Enter your admin email.', 'error'); return; }
+      await withBtnLoading('sendOtpBtn', 'Sending...', async () => {
+        const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+        if (error) {
+          msg.style.color = 'var(--red)';
+          msg.textContent = error.message;
+          showToast(error.message, 'error');
+          return;
+        }
+        msg.style.color = 'var(--green)';
+        msg.textContent = 'OTP sent! Check your email inbox.';
+        showToast('6-digit OTP sent to your inbox.', 'success');
+        document.getElementById('emailStep').classList.add('hidden');
+        document.getElementById('otpStep').classList.remove('hidden');
+      });
     }
 
     function backToEmail() {
@@ -524,96 +823,306 @@
       const email = document.getElementById('loginEmail').value.trim().toLowerCase();
       const token = document.getElementById('loginOtp').value.trim();
       const msg = document.getElementById('loginMsg');
-      msg.textContent = 'Verifying...';
-      const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
-      if (error) { msg.style.color = 'var(--red)'; msg.textContent = error.message; }
+      await withBtnLoading('verifyOtpBtn', 'Verifying...', async () => {
+        const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
+        if (error) {
+          msg.style.color = 'var(--red)';
+          msg.textContent = error.message;
+          showToast(error.message, 'error');
+        } else {
+          showToast('Signed in to Admin Console.', 'success');
+        }
+      });
     }
 
     async function signOut() {
-      await sb.auth.signOut();
+      const { error } = await sb.auth.signOut();
+      if (error) showToast(error.message, 'error');
+      else showToast('Signed out.', 'info');
     }
 
     async function logAudit(action, target_id, metadata = {}) {
       if (!currentSession) return;
-      await sb.from('admin_audit_logs').insert({
+      const { error } = await sb.from('admin_audit_logs').insert({
         admin_id: currentSession.user.id,
         admin_email: currentSession.user.email,
         action, target_id, metadata
       });
+      if (error) showToast(`Audit log failed: ${error.message}`, 'error');
     }
 
+    /* ---------- Live Regex Sandbox ---------- */
     function runRegexSandbox() {
       const text = document.getElementById('sampleSms').value;
+      const customRaw = (document.getElementById('ruleRegex').value || '').trim();
       const box = document.getElementById('regexResult');
+      const hlBox = document.getElementById('regexHighlight');
+
+      let customStatus = '';
+      let customMatchText = '';
+      if (customRaw) {
+        try {
+          const re = new RegExp(customRaw, 'i');
+          const m = text.match(re);
+          if (m) {
+            customMatchText = m[0];
+            const cap = m[1] ? ` (Group 1: <strong>${esc(m[1])}</strong>)` : '';
+            customStatus = `<div>✅ Custom Regex Matched: <strong>${esc(m[0])}</strong>${cap}</div>`;
+            const idx = m.index ?? text.indexOf(m[0]);
+            const before = esc(text.slice(0, idx));
+            const hit = esc(m[0]);
+            const after = esc(text.slice(idx + m[0].length));
+            hlBox.innerHTML = `<span style="color:var(--muted);font-size:11px;font-weight:700;">HIGHLIGHT PREVIEW:</span><br/>${before}<mark class="hl">${hit}</mark>${after}`;
+          } else {
+            customStatus = `<div style="color:var(--amber);">⚠️ Custom Regex did not match this sample alert.</div>`;
+            hlBox.innerHTML = `<span style="color:var(--muted);">No custom match found in sample text.</span>`;
+          }
+        } catch (err) {
+          customStatus = `<div style="color:var(--red);">❌ Invalid Regex: ${esc(err.message)}</div>`;
+          hlBox.innerHTML = `<span style="color:var(--red);">Fix regex syntax to preview match highlights.</span>`;
+        }
+      } else {
+        hlBox.innerHTML = `<span style="color:var(--muted);">Tip: Enter a custom regex pattern on the right to highlight matches live here.</span>`;
+      }
+
       const amtM = text.match(/(?:rs\.?|inr|₹)\s*([\d,]+(?:\.\d{1,2})?)/i);
       const last4M = text.match(/(?:xx|\*+|ending(?:\s+with)?|a\/c\s*x*)\s*(\d{4})\b/i);
       const merchM = text.match(/(?:to|at|towards)\s+([a-z0-9 &._-]{2,28})/i);
       const mode = /upi|gpay|phonepe|paytm/i.test(text) ? 'UPI' : /credit\s*card|\bcc\b/i.test(text) ? 'Credit Card' : 'Bank';
-      if (!amtM) { box.innerHTML = '<span style="color:var(--red);">No amount detected in sample text.</span>'; return; }
-      box.innerHTML = `Amount: <strong>₹${esc(amtM[1])}</strong> &nbsp;•&nbsp; Mode: <strong>${mode}</strong><br/>Merchant: <strong>${esc((merchM?.[1] || 'Unknown').trim())}</strong> &nbsp;•&nbsp; Card Last4: <strong>${esc(last4M?.[1] || '—')}</strong>`;
+
+      const fallbackHtml = amtM
+        ? `<div style="margin-top:${customStatus ? '6px' : '0'};">Fallback Parser → Amount: <strong>₹${esc(amtM[1])}</strong> • Mode: <strong>${mode}</strong> • Merchant: <strong>${esc((merchM?.[1] || 'Unknown').trim())}</strong> • Last4: <strong>${esc(last4M?.[1] || '—')}</strong></div>`
+        : `<div style="color:var(--red);margin-top:${customStatus ? '6px' : '0'};">Fallback Parser: No debit amount detected.</div>`;
+
+      box.innerHTML = customStatus + fallbackHtml;
     }
 
+    /* ---------- Data Loading ---------- */
     async function loadAllData() {
       const alertBox = document.getElementById('schemaAlert');
       alertBox.classList.add('hidden');
 
-      // Live public version.json
       fetch('https://apnohisab.vercel.app/version.json?t=' + Date.now(), { cache: 'no-store' })
         .then(r => r.ok ? r.json() : null)
         .then(v => {
           document.getElementById('liveVerBox').innerHTML = v
-            ? `Version: <strong style="color:var(--text);">v${esc(v.latestVersionName)}</strong> (code ${v.latestVersionCode})<br/>Force Update: <strong style="color:${v.forceUpdate ? 'var(--red)' : 'var(--green)'};">${v.forceUpdate ? 'ON' : 'OFF'}</strong><br/>Changelog: ${esc(v.changelog || '')}`
+            ? `Version: <strong style="color:var(--text);">v${esc(v.latestVersionName)}</strong> (code ${esc(v.latestVersionCode)})<br/>Force Update: <strong style="color:${v.forceUpdate ? 'var(--red)' : 'var(--green)'};">${v.forceUpdate ? 'ON' : 'OFF'}</strong><br/>Changelog: ${esc(v.changelog || '')}`
             : 'Unable to fetch version.json';
         }).catch(() => {});
 
-      const [opsRes, relRes, flagRes, ruleRes, noticeRes, ticketRes, auditRes] = await Promise.all([
+      const [opsRes, usersRes, relRes, flagRes, ruleRes, noticeRes, ticketRes, auditRes] = await Promise.all([
         sb.rpc('get_admin_ops_summary'),
-        sb.from('app_releases').select('*').order('version_code', { ascending: false }).limit(20),
+        sb.rpc('get_admin_users_metadata'),
+        sb.from('app_releases').select('*').order('version_code', { ascending: false }).limit(30),
         sb.from('feature_flags').select('*').order('key'),
         sb.from('parser_rules').select('*').order('sender_id'),
-        sb.from('in_app_notices').select('*').order('created_at', { ascending: false }).limit(20),
-        sb.from('support_tickets').select('*').order('created_at', { ascending: false }).limit(50),
-        sb.from('admin_audit_logs').select('*').order('created_at', { ascending: false }).limit(40),
+        sb.from('in_app_notices').select('*').order('created_at', { ascending: false }).limit(30),
+        sb.from('support_tickets').select('*').order('created_at', { ascending: false }).limit(80),
+        sb.from('admin_audit_logs').select('*').order('created_at', { ascending: false }).limit(80),
       ]);
 
       if (opsRes.error) {
         alertBox.classList.remove('hidden');
-        alertBox.innerHTML = 'Run <code>supabase/admin_console_schema.sql</code> in Supabase SQL Editor to activate all 7 admin tables &amp; live KPIs.';
+        alertBox.innerHTML = 'Run <code class="inline">supabase/admin_console_schema.sql</code> in Supabase SQL Editor to activate all admin tables &amp; RPCs.';
       } else {
         const d = opsRes.data || {};
         document.getElementById('kpiUsers').textContent = d.total_users ?? '0';
         document.getElementById('kpiTickets').textContent = d.open_tickets ?? '0';
         document.getElementById('kpiRules').textContent = d.active_parser_rules ?? '0';
         document.getElementById('kpiFlags').textContent = d.enabled_flags ?? '0';
+        renderVersionAdoption(d.version_counts);
       }
 
-      document.getElementById('releasesList').innerHTML = (relRes.data && relRes.data.length)
-        ? relRes.data.map(r => `<div class="row-between"><div><div class="item-title">${esc(r.flavor)} • v${esc(r.version_name)} (code ${r.version_code})</div><div class="item-sub">${esc(r.changelog)}</div></div><span class="pill ${r.force_update ? 'pill-red' : 'pill-teal'}">${r.force_update ? 'FORCE' : 'LIVE'}</span></div>`).join('')
-        : 'No releases saved in DB yet.';
+      state.users = (!usersRes.error && Array.isArray(usersRes.data)) ? usersRes.data : [];
+      state.releases = (!relRes.error && relRes.data) ? relRes.data : [];
+      state.flags = (!flagRes.error && flagRes.data) ? flagRes.data : [];
+      state.rules = (!ruleRes.error && ruleRes.data) ? ruleRes.data : [];
+      state.notices = (!noticeRes.error && noticeRes.data) ? noticeRes.data : [];
+      state.tickets = (!ticketRes.error && ticketRes.data) ? ticketRes.data : [];
+      state.audits = (!auditRes.error && auditRes.data) ? auditRes.data : [];
 
-      document.getElementById('flagsList').innerHTML = (flagRes.data && flagRes.data.length)
-        ? flagRes.data.map(f => `<div class="row-between"><div><div class="item-title">${esc(f.key)}</div><div class="item-sub">${esc(f.description)} • Scope: ${esc(f.flavor_scope)}</div></div><label class="switch"><input type="checkbox" ${f.enabled ? 'checked' : ''} onchange="toggleFlag('${esc(f.key)}', this.checked)" /><span class="slider"></span></label></div>`).join('')
-        : 'No feature flags found.';
-
-      document.getElementById('rulesList').innerHTML = (ruleRes.data && ruleRes.data.length)
-        ? ruleRes.data.map(r => `<div class="row-between"><div><div class="item-title">${esc(r.bank_name)} (${esc(r.sender_id)}) • v${r.rule_version}</div><div class="item-sub"><code>${esc(r.regex_pattern)}</code></div></div><span class="pill ${r.is_active ? 'pill-teal' : 'pill-amber'}">${r.is_active ? 'ACTIVE' : 'OFF'}</span></div>`).join('')
-        : 'No custom OTA rules yet. Built-in parser covers 16 Indian banks & UPI apps.';
-
-      document.getElementById('noticesList').innerHTML = (noticeRes.data && noticeRes.data.length)
-        ? noticeRes.data.map(n => `<div class="row-between"><div><div class="item-title">${esc(n.title)}</div><div class="item-sub">${esc(n.body)} (${esc(n.flavor_scope)})</div></div><span class="pill ${n.is_active ? 'pill-teal' : 'pill-amber'}">${n.is_active ? 'LIVE' : 'OFF'}</span></div>`).join('')
-        : 'No active announcements.';
-
-      document.getElementById('ticketsList').innerHTML = (ticketRes.data && ticketRes.data.length)
-        ? ticketRes.data.map(t => `<div class="row-between" style="flex-direction:column;align-items:flex-start;"><div class="item-title">[${esc(t.type.toUpperCase())}] ${esc(t.title)}</div><div class="status-chips">${['open','in_progress','resolved'].map(s => `<button class="chip ${t.status===s?'active':''}" onclick="setTicketStatus('${t.id}','${s}')">${s.replace('_',' ')}</button>`).join('')}</div></div>`).join('')
-        : 'Inbox is empty — no open tickets!';
-
-      document.getElementById('auditBody').innerHTML = (auditRes.data && auditRes.data.length)
-        ? auditRes.data.map(a => `<tr><td>${new Date(a.created_at).toLocaleString('en-IN')}</td><td>${esc(a.admin_email)}</td><td><strong>${esc(a.action)}</strong></td><td>${esc(a.target_id)}</td></tr>`).join('')
-        : '<tr><td colspan="4" style="color:var(--muted);">No actions logged yet.</td></tr>';
+      if (usersRes.error && !opsRes.error) {
+        document.getElementById('usersBody').innerHTML = `<tr><td colspan="6" style="color:var(--amber);">Run updated <code class="inline">supabase/admin_console_schema.sql</code> to add <code>get_admin_users_metadata()</code> RPC.</td></tr>`;
+      } else {
+        renderUsers();
+      }
+      renderReleases();
+      renderFlags();
+      renderRules();
+      renderNotices();
+      renderTickets();
+      renderAudits();
     }
 
+    function renderVersionAdoption(counts) {
+      const box = document.getElementById('versionAdoptionBox');
+      if (!counts || typeof counts !== 'object' || Object.keys(counts).length === 0) {
+        box.innerHTML = 'No per-version adoption breakdown reported yet.<br/><span style="font-size:12px;">Add <code class="inline">version_counts</code> to <code class="inline">get_admin_ops_summary()</code> once clients report app versions.</span>';
+        return;
+      }
+      const entries = Object.entries(counts).sort((a, b) => Number(b[1]) - Number(a[1]));
+      const total = entries.reduce((sum, [, c]) => sum + Number(c), 0) || 1;
+      box.innerHTML = entries.map(([ver, cnt]) => {
+        const pct = Math.round((Number(cnt) / total) * 100);
+        return `<div class="progress-row"><div class="progress-meta"><span>${esc(ver)}</span><span>${cnt} (${pct}%)</span></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div></div>`;
+      }).join('');
+    }
+
+    function renderUsers() {
+      const body = document.getElementById('usersBody');
+      const filtered = state.users.filter(u =>
+        !globalQuery ||
+        String(u.email || '').toLowerCase().includes(globalQuery) ||
+        String(u.user_id || '').toLowerCase().includes(globalQuery) ||
+        String(u.flavor || '').toLowerCase().includes(globalQuery)
+      );
+      document.getElementById('usersCountPill').textContent = `${filtered.length} user${filtered.length === 1 ? '' : 's'}`;
+      if (!filtered.length) {
+        body.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">No matching user metadata records.</td></tr>';
+        return;
+      }
+      body.innerHTML = filtered.map(u => `
+        <tr>
+          <td><strong>${esc(u.email || '—')}</strong><br/><span style="font-size:11px;color:var(--muted);">${esc(u.user_id || '')}</span></td>
+          <td>${u.created_at ? new Date(u.created_at).toLocaleDateString('en-IN') : '—'}</td>
+          <td>${u.last_sign_in_at ? new Date(u.last_sign_in_at).toLocaleString('en-IN') : 'Never'}</td>
+          <td><span class="pill pill-teal">${esc(u.flavor || 'unknown')}</span></td>
+          <td>${esc(u.app_version || '—')}</td>
+          <td><span class="pill ${u.onboarding_completed ? 'pill-teal' : 'pill-amber'}">${u.onboarding_completed ? 'Done' : 'Pending'}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderReleases() {
+      const box = document.getElementById('releasesList');
+      const filtered = state.releases.filter(r =>
+        !globalQuery ||
+        `${r.flavor} ${r.version_name} ${r.changelog}`.toLowerCase().includes(globalQuery)
+      );
+      if (!filtered.length) { box.innerHTML = 'No releases saved in DB yet.'; return; }
+      box.innerHTML = filtered.map(r => `
+        <div class="row-between">
+          <div>
+            <div class="item-title">${esc(r.flavor)} • v${esc(r.version_name)} (code ${esc(r.version_code)})</div>
+            <div class="item-sub">${esc(r.changelog || '')}</div>
+          </div>
+          <div class="row-actions">
+            <button class="btn btn-sm ${r.force_update ? 'btn-danger' : 'btn-outline'}" onclick="toggleReleaseForce('${r.id}', ${!r.force_update}, '${esc(r.version_name)}')">${r.force_update ? 'Force: ON' : 'Force: OFF'}</button>
+            <button class="btn btn-sm btn-danger" onclick="confirmDeleteRelease('${r.id}', '${esc(r.flavor)}-v${esc(r.version_name)}')">🗑</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderFlags() {
+      const box = document.getElementById('flagsList');
+      const filtered = state.flags.filter(f =>
+        !globalQuery ||
+        `${f.key} ${f.description} ${f.flavor_scope}`.toLowerCase().includes(globalQuery)
+      );
+      if (!filtered.length) { box.innerHTML = 'No feature flags found.'; return; }
+      box.innerHTML = filtered.map(f => `
+        <div class="row-between">
+          <div>
+            <div class="item-title">${esc(f.key)}</div>
+            <div class="item-sub">${esc(f.description)} • Scope: ${esc(f.flavor_scope)}</div>
+          </div>
+          <label class="switch"><input type="checkbox" ${f.enabled ? 'checked' : ''} onchange="toggleFlag('${esc(f.key)}', this.checked)" /><span class="slider"></span></label>
+        </div>
+      `).join('');
+    }
+
+    function renderRules() {
+      const box = document.getElementById('rulesList');
+      const filtered = state.rules.filter(r =>
+        !globalQuery ||
+        `${r.bank_name} ${r.sender_id} ${r.regex_pattern}`.toLowerCase().includes(globalQuery)
+      );
+      if (!filtered.length) { box.innerHTML = 'No custom OTA rules yet. Built-in Kotlin parser covers 16 Indian banks &amp; UPI apps.'; return; }
+      box.innerHTML = filtered.map(r => `
+        <div class="row-between">
+          <div>
+            <div class="item-title">${esc(r.bank_name)} (${esc(r.sender_id)}) • v${esc(r.rule_version)}</div>
+            <div class="item-sub"><code class="inline">${esc(r.regex_pattern)}</code></div>
+          </div>
+          <div class="row-actions">
+            <label class="switch"><input type="checkbox" ${r.is_active ? 'checked' : ''} onchange="toggleRuleActive('${r.id}', '${esc(r.sender_id)}', this.checked)" /><span class="slider"></span></label>
+            <button class="btn btn-sm btn-danger" onclick="confirmDeleteRule('${r.id}', '${esc(r.sender_id)}')">🗑</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderNotices() {
+      const box = document.getElementById('noticesList');
+      const filtered = state.notices.filter(n =>
+        !globalQuery ||
+        `${n.title} ${n.body} ${n.flavor_scope}`.toLowerCase().includes(globalQuery)
+      );
+      if (!filtered.length) { box.innerHTML = 'No announcements yet.'; return; }
+      box.innerHTML = filtered.map(n => `
+        <div class="row-between">
+          <div>
+            <div class="item-title">${esc(n.title)}</div>
+            <div class="item-sub">${esc(n.body)} • Scope: ${esc(n.flavor_scope)}${n.expires_at ? ` • Expires ${new Date(n.expires_at).toLocaleDateString('en-IN')}` : ''}</div>
+          </div>
+          <div class="row-actions">
+            <label class="switch"><input type="checkbox" ${n.is_active ? 'checked' : ''} onchange="toggleNoticeActive('${n.id}', '${esc(n.title)}', this.checked)" /><span class="slider"></span></label>
+            <button class="btn btn-sm btn-danger" onclick="confirmDeleteNotice('${n.id}', '${esc(n.title)}')">🗑</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setTicketFilter(f) {
+      ticketFilter = f;
+      document.querySelectorAll('[data-tfilter]').forEach(el => el.classList.toggle('active', el.dataset.tfilter === f));
+      renderTickets();
+    }
+
+    function renderTickets() {
+      const box = document.getElementById('ticketsList');
+      const localQ = (document.getElementById('ticketSearch').value || '').trim().toLowerCase();
+      const q = localQ || globalQuery;
+      const filtered = state.tickets.filter(t => {
+        if (ticketFilter === 'missing_bank' && t.type !== 'missing_bank') return false;
+        if (['open','in_progress','resolved'].includes(ticketFilter) && t.status !== ticketFilter) return false;
+        if (!q) return true;
+        return `${t.type} ${t.title} ${JSON.stringify(t.payload || {})} ${t.internal_note || ''}`.toLowerCase().includes(q);
+      });
+      if (!filtered.length) { box.innerHTML = 'No matching tickets found.'; return; }
+      box.innerHTML = filtered.map(t => {
+        const payloadStr = t.payload && Object.keys(t.payload).length ? JSON.stringify(t.payload, null, 2) : '';
+        return `
+          <div class="row-between" style="flex-direction:column;align-items:flex-start;">
+            <div style="width:100%;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <div class="item-title">[${esc(t.type.toUpperCase())}] ${esc(t.title)}</div>
+              <span style="font-size:11.5px;color:var(--muted);">${new Date(t.created_at).toLocaleString('en-IN')}</span>
+            </div>
+            ${payloadStr ? `<div class="code-box" style="width:100%;margin-top:8px;">${esc(payloadStr)}</div>` : ''}
+            <div class="status-chips">
+              ${['open','in_progress','resolved'].map(s => `<button class="chip ${t.status===s?'active':''}" onclick="setTicketStatus('${t.id}','${s}')">${s.replace('_',' ')}</button>`).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAudits() {
+      const body = document.getElementById('auditBody');
+      const filtered = state.audits.filter(a =>
+        !globalQuery ||
+        `${a.admin_email} ${a.action} ${a.target_id}`.toLowerCase().includes(globalQuery)
+      );
+      if (!filtered.length) { body.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">No audit entries found.</td></tr>'; return; }
+      body.innerHTML = filtered.map(a => `<tr><td>${new Date(a.created_at).toLocaleString('en-IN')}</td><td>${esc(a.admin_email)}</td><td><strong>${esc(a.action)}</strong></td><td>${esc(a.target_id)}</td></tr>`).join('');
+    }
+
+    /* ---------- Actions ---------- */
     async function toggleFlag(key, enabled) {
-      await sb.from('feature_flags').update({ enabled, updated_at: new Date().toISOString() }).eq('key', key);
+      const { error } = await sb.from('feature_flags').update({ enabled, updated_at: new Date().toISOString() }).eq('key', key);
+      if (error) { showToast(`Flag update failed: ${error.message}`, 'error'); loadAllData(); return; }
+      showToast(`${key} set to ${enabled ? 'ON' : 'OFF'}.`, 'success');
       await logAudit('toggle_flag', key, { enabled });
       loadAllData();
     }
@@ -626,44 +1135,161 @@
       const sha256 = document.getElementById('relSha').value.trim();
       const changelog = document.getElementById('relLog').value.trim();
       const force_update = document.getElementById('relForce').checked;
-      if (!version_name || !version_code) return alert('Enter Version Name & Code');
-      await sb.from('app_releases').insert({ flavor, version_name, version_code, apk_url, sha256, changelog, force_update });
-      await logAudit('publish_release', `${flavor}-v${version_name}`, { force_update });
-      const box = document.getElementById('generatedJson');
-      box.classList.remove('hidden');
-      box.textContent = JSON.stringify({ latestVersionCode: version_code, latestVersionName: version_name, apkUrl: apk_url, forceUpdate: force_update, changelog }, null, 2);
+      if (!version_name || !version_code) { showToast('Enter Version Name & Version Code.', 'error'); return; }
+
+      await withBtnLoading('publishReleaseBtn', 'Saving...', async () => {
+        const { error } = await sb.from('app_releases').insert({ flavor, version_name, version_code, apk_url, sha256, changelog, force_update });
+        if (error) { showToast(`Release failed: ${error.message}`, 'error'); return; }
+        await logAudit('publish_release', `${flavor}-v${version_name}`, { force_update });
+        lastGeneratedRelease = { latestVersionCode: version_code, latestVersionName: version_name, apkUrl: apk_url, forceUpdate: force_update, changelog, sha256 };
+        document.getElementById('generatedWrap').classList.remove('hidden');
+        document.getElementById('generatedJson').textContent = JSON.stringify({ latestVersionCode: version_code, latestVersionName: version_name, apkUrl: apk_url, forceUpdate: force_update, changelog }, null, 2);
+        showToast(`Release v${version_name} saved!`, 'success');
+        loadAllData();
+      });
+    }
+
+    async function toggleReleaseForce(id, nextForce, verName) {
+      const { error } = await sb.from('app_releases').update({ force_update: nextForce }).eq('id', id);
+      if (error) { showToast(error.message, 'error'); return; }
+      await logAudit('toggle_force_update', `v${verName}`, { force_update: nextForce });
+      showToast(`v${verName} force update set to ${nextForce ? 'ON' : 'OFF'}.`, 'success');
       loadAllData();
+    }
+
+    function confirmDeleteRelease(id, label) {
+      openConfirm('Delete Release?', `Remove ${label} from app_releases permanently?`, 'Delete Release', async () => {
+        const { error } = await sb.from('app_releases').delete().eq('id', id);
+        if (error) { showToast(error.message, 'error'); return; }
+        await logAudit('delete_release', label);
+        showToast(`Deleted ${label}.`, 'success');
+        loadAllData();
+      });
+    }
+
+    async function copyVersionJson() {
+      const txt = document.getElementById('generatedJson').textContent;
+      if (!txt) return;
+      await navigator.clipboard.writeText(txt);
+      showToast('Copied version.json to clipboard!', 'success');
+    }
+
+    function downloadVersionJson() {
+      const txt = document.getElementById('generatedJson').textContent;
+      if (!txt) return;
+      const blob = new Blob([txt], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'version.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('Downloaded version.json.', 'info');
+    }
+
+    async function copyReleasesHtmlCard() {
+      if (!lastGeneratedRelease) return;
+      const r = lastGeneratedRelease;
+      const snippet = `<article class="release-item is-latest reveal">\n  <div class="timeline-node"></div>\n  <div class="release-card">\n    <div class="card-top"><div class="ver-group"><span class="ver-tag">v${esc(r.latestVersionName)}</span><span class="badge badge-latest">Latest</span></div></div>\n    <h2 class="release-title">Apno Hisab v${esc(r.latestVersionName)}</h2>\n    <ul class="change-list"><li>${esc(r.changelog || 'Performance & reliability improvements.')}</li></ul>\n  </div>\n</article>`;
+      await navigator.clipboard.writeText(snippet);
+      showToast('Copied releases.html card snippet!', 'success');
     }
 
     async function addParserRule() {
       const sender_id = document.getElementById('ruleSender').value.trim().toUpperCase();
       const bank_name = document.getElementById('ruleBank').value.trim();
       const regex_pattern = document.getElementById('ruleRegex').value.trim();
-      if (!sender_id || !bank_name || !regex_pattern) return alert('Fill all parser fields');
-      await sb.from('parser_rules').insert({ sender_id, bank_name, regex_pattern });
-      await logAudit('add_parser_rule', sender_id, { bank_name });
-      document.getElementById('ruleSender').value = '';
-      document.getElementById('ruleBank').value = '';
-      document.getElementById('ruleRegex').value = '';
+      if (!sender_id || !bank_name || !regex_pattern) { showToast('Fill Sender ID, Bank Name & Regex.', 'error'); return; }
+      try { new RegExp(regex_pattern, 'i'); } catch (e) { showToast(`Invalid regex: ${e.message}`, 'error'); return; }
+
+      await withBtnLoading('addRuleBtn', 'Saving...', async () => {
+        const { error } = await sb.from('parser_rules').insert({ sender_id, bank_name, regex_pattern });
+        if (error) { showToast(error.message, 'error'); return; }
+        await logAudit('add_parser_rule', sender_id, { bank_name });
+        document.getElementById('ruleSender').value = '';
+        document.getElementById('ruleBank').value = '';
+        document.getElementById('ruleRegex').value = '';
+        showToast(`Added OTA rule for ${bank_name}.`, 'success');
+        runRegexSandbox();
+        loadAllData();
+      });
+    }
+
+    async function toggleRuleActive(id, senderId, is_active) {
+      const { error } = await sb.from('parser_rules').update({ is_active, updated_at: new Date().toISOString() }).eq('id', id);
+      if (error) { showToast(error.message, 'error'); loadAllData(); return; }
+      await logAudit('toggle_parser_rule', senderId, { is_active });
+      showToast(`${senderId} rule ${is_active ? 'activated' : 'disabled'}.`, 'success');
       loadAllData();
+    }
+
+    function confirmDeleteRule(id, senderId) {
+      openConfirm('Delete Parser Rule?', `Permanently delete OTA rule for ${senderId}?`, 'Delete Rule', async () => {
+        const { error } = await sb.from('parser_rules').delete().eq('id', id);
+        if (error) { showToast(error.message, 'error'); return; }
+        await logAudit('delete_parser_rule', senderId);
+        showToast(`Deleted rule ${senderId}.`, 'success');
+        loadAllData();
+      });
     }
 
     async function addNotice() {
       const title = document.getElementById('noticeTitle').value.trim();
       const body = document.getElementById('noticeBody').value.trim();
       const flavor_scope = document.getElementById('noticeScope').value;
-      if (!title || !body) return alert('Enter title & message');
-      await sb.from('in_app_notices').insert({ title, body, flavor_scope });
-      await logAudit('publish_notice', title, { flavor_scope });
-      document.getElementById('noticeTitle').value = '';
-      document.getElementById('noticeBody').value = '';
+      const expiryRaw = document.getElementById('noticeExpiry').value;
+      const expires_at = expiryRaw ? new Date(expiryRaw + 'T23:59:59Z').toISOString() : null;
+      if (!title || !body) { showToast('Enter title & message.', 'error'); return; }
+
+      await withBtnLoading('addNoticeBtn', 'Publishing...', async () => {
+        const { error } = await sb.from('in_app_notices').insert({ title, body, flavor_scope, expires_at });
+        if (error) { showToast(error.message, 'error'); return; }
+        await logAudit('publish_notice', title, { flavor_scope, expires_at });
+        document.getElementById('noticeTitle').value = '';
+        document.getElementById('noticeBody').value = '';
+        document.getElementById('noticeExpiry').value = '';
+        showToast('Announcement published!', 'success');
+        loadAllData();
+      });
+    }
+
+    async function toggleNoticeActive(id, title, is_active) {
+      const { error } = await sb.from('in_app_notices').update({ is_active }).eq('id', id);
+      if (error) { showToast(error.message, 'error'); loadAllData(); return; }
+      await logAudit('toggle_notice', title, { is_active });
+      showToast(`Banner "${title}" ${is_active ? 'enabled' : 'hidden'}.`, 'success');
       loadAllData();
     }
 
+    function confirmDeleteNotice(id, title) {
+      openConfirm('Delete Announcement?', `Delete banner "${title}" permanently?`, 'Delete Banner', async () => {
+        const { error } = await sb.from('in_app_notices').delete().eq('id', id);
+        if (error) { showToast(error.message, 'error'); return; }
+        await logAudit('delete_notice', title);
+        showToast(`Deleted "${title}".`, 'success');
+        loadAllData();
+      });
+    }
+
     async function setTicketStatus(id, status) {
-      await sb.from('support_tickets').update({ status }).eq('id', id);
+      const { error } = await sb.from('support_tickets').update({ status }).eq('id', id);
+      if (error) { showToast(error.message, 'error'); return; }
       await logAudit('ticket_status', id, { status });
+      showToast(`Ticket marked ${status.replace('_', ' ')}.`, 'success');
       loadAllData();
+    }
+
+    function exportAuditCsv() {
+      if (!state.audits.length) { showToast('No audit logs to export.', 'info'); return; }
+      const header = ['created_at', 'admin_email', 'action', 'target_id'];
+      const rows = state.audits.map(a => header.map(k => `"${String(a[k] ?? '').replace(/"/g, '""')}"`).join(','));
+      const csv = [header.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `apno-hisab-audit-logs-${new Date().toISOString().slice(0,10)}.csv`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      showToast('Audit logs exported as CSV.', 'success');
     }
 
     sb.auth.onAuthStateChange((_event, session) => {
